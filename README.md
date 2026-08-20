@@ -6,10 +6,7 @@ Kit privado para desarrolladores: transforma JSON, YAML, CSV, JWT y texto direct
 
 ## Demo
 
-Cuando publiques el repositorio, reemplaza `OWNER/REPOSITORY` por tu usuario y nombre de repositorio:
-
-`https://OWNER.github.io/REPOSITORY/`
-
+'https://pepe8173bbb.github.io/DevTolkit/'
 ## Funciones
 
 - Formatear, minimizar, validar y ordenar JSON.
