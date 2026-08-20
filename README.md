@@ -1,46 +1,48 @@
-# Workspace Pro
+# DevToolkit
 
-[![Deploy to GitHub Pages](https://github.com/OWNER/REPOSITORY/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/OWNER/REPOSITORY/actions/workflows/deploy-pages.yml)
+Kit privado de herramientas para desarrolladores. Transforma y convierte datos directamente en el navegador sin subir nada a servidores.
 
-Kit privado para desarrolladores: transforma JSON, YAML, CSV, JWT y texto directamente en el navegador. Tus datos no se suben a ningún servidor de Workspace Pro.
+## Características
 
-## Demo
+- **Manipulación JSON** – Formatear, minimizar, validar y ordenar
+- **Conversión de datos** – JSON, YAML, CSV
+- **Generación** – Tipos TypeScript y datos de prueba
+- **Búsqueda y comparación** – JSONPath y diff visual
+- **Codificación** – Base64, URL, hexadecimal, binario
+- **Criptografía** – SHA-1, SHA-256, SHA-512
+- **Utilidades** – JWT, regex, UUID, timestamps
+- **Almacenamiento local** – Historial en el navegador
+- **PWA offline** – Funciona sin conexión (HTTPS)
 
-Cuando publiques el repositorio, reemplaza `OWNER/REPOSITORY` por tu usuario y nombre de repositorio:
+## Inicio rápido
 
-`https://OWNER.github.io/REPOSITORY/`
+1. **Clona el repositorio:**
+   ```bash
+   git clone https://github.com/pepe8173bbb/DevToolkit.git
+   cd DevToolkit
+   ```
 
-## Funciones
+2. **Abre el archivo `index.html`** directamente en tu navegador, o
 
-- Formatear, minimizar, validar y ordenar JSON.
-- Convertir JSON, YAML y CSV.
-- Generar tipos TypeScript y JSON de prueba.
-- Explorar JSONPath y comparar cambios con diff visual.
-- Codificar Base64, URL, hexadecimal y binario.
-- Decodificar JWT y convertir timestamps.
-- Calcular SHA-1, SHA-256 y SHA-512.
-- Probar Regex, limpiar líneas duplicadas y generar UUID.
-- Historial local, exportación de sesión y descarga de resultados.
-- PWA preparada para funcionar offline cuando se sirve desde HTTPS.
+3. **Sirve localmente:**
+   ```bash
+   python3 -m http.server 8000
+   ```
+   Luego accede a `http://localhost:8000`
 
-## Uso local
-
-No necesita instalación ni dependencias de Node:
-
-1. Clona el repositorio.
-2. Abre `index.html` directamente, o sirve la carpeta con cualquier servidor estático.
-3. Para probar la PWA y el service worker usa un servidor local, por ejemplo `python3 -m http.server 8000`.
+No necesita instalación ni dependencias de Node.
 
 ## Privacidad
 
-El procesamiento ocurre en el navegador. El historial se guarda únicamente en `localStorage` y la exportación de sesión solo ocurre cuando la solicitas. No hay backend ni analítica incluida.
-
-No pegues secretos en herramientas de terceros ni compartas una sesión exportada si contiene datos sensibles.
+- ✅ Todo se procesa en el navegador
+- ✅ El historial se guarda solo en `localStorage`
+- ✅ Sin backend ni analítica
+- ⚠️ No compartas sesiones exportadas con datos sensibles
 
 ## Contribuir
 
-Consulta [CONTRIBUTING.md](CONTRIBUTING.md). Las ideas, correcciones y mejoras de accesibilidad son bienvenidas.
+Las ideas, correcciones y mejoras son bienvenidas. Consulta [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licencia
 
-MIT. Consulta [LICENSE](LICENSE).
+MIT
