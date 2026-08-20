@@ -4,29 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#040711">
-    <meta name="description" content="Workspace Pro - Offline toolbox suite for data processing.">
-    <meta name="keywords" content="JSON, YAML, CSV, Base64, JWT, Regex, hashes, developer tools, offline">
-    <meta property="og:title" content="Workspace Pro - Private developer tools">
-    <meta property="og:description" content="Transform JSON, YAML, CSV and text directly in your browser, without uploading your data.">
+    <meta name="description" content="Workspace Pro - Suite de herramientas offline para procesamiento de datos.">
+    <meta name="keywords" content="JSON, YAML, CSV, Base64, JWT, Regex, hashes, herramientas para desarrolladores, offline">
+    <meta property="og:title" content="Workspace Pro - Herramientas privadas para desarrolladores">
+    <meta property="og:description" content="Transforma JSON, YAML, CSV y texto directamente en tu navegador, sin subir tus datos.">
     <meta property="og:type" content="website">
     <title>Workspace Pro</title>
     <link rel="manifest" href="manifest.json">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310b981' stroke-width='2.5'><path d='M12 2L2 7l10 5[...]'/></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310b981' stroke-width='2.5'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>">
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-HGM088LWWF"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', 'G-HGM088LWWF');
-    </script>
-
     <script src="lib/js-yaml.min.js"></script>
+    <script src="lib/i18n.js"></script>
+    <script src="lib/sql-formatter.js"></script>
 </head>
 <body>
     <div class="app-container" id="app-container">
@@ -37,13 +29,20 @@
                 </div>
                 <div class="logo-text">
                     <h1>Workspace Pro</h1>
-                    <span>Private · Offline · No uploads</span>
+                    <span data-i18n="privateOffline">Private · Offline · No uploads</span>
                 </div>
             </div>
             <div class="header-controls">
                 <div class="theme-selector-wrapper">
-                    <label for="theme-select" class="sr-only">Visual Theme</label>
-                    <select id="theme-select" class="theme-select" title="Select Theme">
+                    <label for="language-select" class="sr-only" data-i18n="language">Language</label>
+                    <select id="language-select" class="theme-select" title="Language" aria-label="Language" data-i18n-aria-label="language">
+                        <option value="en" data-i18n="languageEnglish">English</option>
+                        <option value="es" data-i18n="languageSpanish">Español</option>
+                    </select>
+                </div>
+                <div class="theme-selector-wrapper">
+                    <label for="theme-select" class="sr-only">Tema Visual</label>
+                    <select id="theme-select" class="theme-select" title="Seleccionar Tema">
                         <option value="default">Default Dark</option>
                         <option value="dracula">Dracula Pro</option>
                         <option value="onedark">One Dark Pro</option>
@@ -52,136 +51,183 @@
                         <option value="solarized">Solarized Dark</option>
                     </select>
                 </div>
-                <button class="btn-tool" id="btn-history-toggle" title="Local History">
+                <button class="btn-tool" id="btn-history-toggle" title="History" data-i18n-title="history">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    History
+                    <span data-i18n="history">History</span>
                 </button>
-                <button class="btn-tool" data-action="export-session" title="Export session">
+                <button class="btn-tool" data-action="export-session" title="Exportar sesión">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2"/></svg>
-                    Session
+                    <span data-i18n="session">Session</span>
                 </button>
+                <button class="btn-tool" data-action="import-session" title="Importar sesión">
+                    <span>Import</span>
+                </button>
+                <input type="file" id="session-file-input" accept="application/json,.json" hidden>
                 <div class="server-status">
                     <span class="status-dot" id="status-dot" aria-hidden="true"></span>
-                    <span id="status-text">PWA Active</span>
+                    <span id="status-text" data-i18n="activePwa">PWA Active</span>
                 </div>
             </div>
         </header>
         <main class="workspace-main">
             <div class="grid-split" id="grid-split">
-                <section class="pane" id="pane-input" aria-label="Input Panel">
+                <section class="pane" id="pane-input" aria-label="Input Panel" data-i18n-aria-label="inputPanel">
                     <div class="pane-header-row">
                         <div class="pane-title-group">
-                            <label for="main-input">Data Input</label>
-                            <span class="file-hint">Max. 50 MB</span>
+                            <label for="main-input" data-i18n="inputData">Data Input</label>
+                            <span class="file-hint">Máx. 50 MB</span>
                         </div>
                         <div class="pane-actions">
-                            <button class="btn-tool" data-action="toggle-swap-columns" title="Swap panels">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 8 16 13"/><line x1="4" y1="8" x2="21" y2="8"/></svg>
+                            <button class="btn-tool" data-action="toggle-swap-columns" title="Invertir paneles">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 8 16 13"/><line x1="4" y1="8" x2="21" y2="8"/><polyline points="8 21 3 16 8 11"/><line x1="20" y1="16" x2="3" y2="16"/></svg>
                             </button>
-                            <button class="btn-tool" data-action="toggle-fullscreen" data-target="pane-input" title="Fullscreen">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0"/></svg>
+                            <button class="btn-tool" data-action="toggle-fullscreen" data-target="pane-input" title="Pantalla completa">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
                             </button>
                         </div>
                     </div>
                     <div class="dropzone-box" id="dropzoneBox" role="button" tabindex="0">
                         <div class="dropzone-icon-wrapper">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="..."/></svg>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                         </div>
                         <div class="dropzone-text">
-                            <p><strong>Upload file</strong> or paste content</p>
+                            <p><strong data-i18n="loadFile">Load file</strong> <span data-i18n="orPaste">or paste content</span></p>
                         </div>
                         <input type="file" id="file-input" style="display: none;" aria-hidden="true">
                     </div>
-                    <div class="quick-examples" aria-label="Quick examples">
-                        <span class="group-label">Try with</span>
+                    <div class="quick-examples" aria-label="Ejemplos rápidos">
+                        <span class="group-label" data-i18n="tryWith">Try with</span>
                         <button class="example-chip" data-example="json">JSON</button>
                         <button class="example-chip" data-example="yaml">YAML</button>
                         <button class="example-chip" data-example="csv">CSV</button>
                         <button class="example-chip" data-example="jwt">JWT</button>
                     </div>
                     <div class="textarea-wrapper">
-                        <textarea id="main-input" spellcheck="false" placeholder="Data input..."></textarea>
+                        <textarea id="main-input" spellcheck="false" placeholder="Data input..." data-i18n-placeholder="inputData"></textarea>
                     </div>
-                    <div class="actions-container">
-                        <div class="action-group">
-                            <span class="group-label">Structure</span>
-                            <button class="btn primary" data-action="format">Format JSON</button>
-                            <button class="btn secondary" data-action="minify">Minify</button>
-                            <button class="btn secondary" data-action="lint-check">Validate</button>
-                            <button class="btn secondary" data-action="json-to-yaml">JSON to YAML</button>
-                            <button class="btn secondary" data-action="yaml-to-json">YAML to JSON</button>
-                            <button class="btn secondary" data-action="json-to-csv">JSON to CSV</button>
-                            <button class="btn secondary" data-action="csv-to-json">CSV to JSON</button>
-                            <button class="btn secondary" data-action="sort-json">Sort JSON</button>
-                            <button class="btn secondary" data-action="json-to-typescript">JSON to TS</button>
+                    <div class="tool-dock-header">
+                        <div>
+                            <span class="section-kicker" data-i18n="toolbox">Toolbox</span>
+                            <strong data-i18n="chooseTool">Choose a transformation</strong>
                         </div>
-                        <div class="action-group">
-                            <span class="group-label">Encoding</span>
+                        <span id="tool-count" class="file-hint">0 tools</span>
+                    </div>
+                    <div class="tool-filter-bar">
+                        <div class="tool-search-wrap">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+                            <input id="tool-search" class="tool-search" type="search" placeholder="Search tools..." data-i18n-placeholder="searchTools">
+                        </div>
+                        <select id="tool-category" class="tool-category" aria-label="Tool category" data-i18n-aria-label="toolCategory">
+                            <option value="all" data-i18n="allTools">All tools</option>
+                            <option value="structure" data-i18n="structure">Structure</option>
+                            <option value="web" data-i18n="web">Web</option>
+                            <option value="encoding" data-i18n="encoding">Encoding</option>
+                            <option value="security" data-i18n="security">Security</option>
+                            <option value="text" data-i18n="formatGroup">Text</option>
+                            <option value="utilities" data-i18n="utilities">Utilities</option>
+                        </select>
+                        <select id="sql-indent" class="tool-category" aria-label="SQL indentation" data-i18n-aria-label="sqlIndent">
+                            <option value="4" data-i18n="fourSpaces">SQL 4 spaces</option>
+                            <option value="2" data-i18n="twoSpaces">SQL 2 spaces</option>
+                            <option value="tab" data-i18n="tabIndent">SQL tabs</option>
+                        </select>
+                    </div>
+                    <div class="actions-container" id="actions-container">
+                        <div class="action-group" data-category="structure">
+                            <span class="group-label" data-i18n="structure">Structure</span>
+                            <button class="btn primary" data-action="format" data-i18n="format">Format JSON</button>
+                            <button class="btn primary" data-action="format-sql" data-i18n="formatSql">Format SQL</button>
+                            <button class="btn secondary" data-action="minify" data-i18n="minimize">Minify</button>
+                            <button class="btn secondary" data-action="lint-check" data-i18n="validate">Validate</button>
+                            <button class="btn secondary" data-action="json-to-yaml" data-i18n="jsonToYaml">JSON to YAML</button>
+                            <button class="btn secondary" data-action="yaml-to-json" data-i18n="yamlToJson">YAML to JSON</button>
+                            <button class="btn secondary" data-action="json-to-csv" data-i18n="jsonToCsv">JSON to CSV</button>
+                            <button class="btn secondary" data-action="csv-to-json" data-i18n="csvToJson">CSV to JSON</button>
+                            <button class="btn secondary" data-action="sort-json" data-i18n="sortJson">Sort JSON</button>
+                            <button class="btn secondary" data-action="json-to-typescript" data-i18n="jsonToTypescript">JSON to TS</button>
+                        </div>
+                        <div class="action-group" data-category="web">
+                            <span class="group-label" data-i18n="web">Web</span>
+                            <button class="btn secondary" data-action="format-html" data-i18n="formatHtml">Format HTML</button>
+                            <button class="btn secondary" data-action="format-css" data-i18n="formatCss">Format CSS</button>
+                            <button class="btn secondary" data-action="format-js" data-i18n="formatJs">Format JavaScript</button>
+                        </div>
+                        <div class="action-group" data-category="encoding">
+                            <span class="group-label" data-i18n="encoding">Encoding</span>
                             <button class="btn secondary" data-action="encode">Base64 Enc</button>
                             <button class="btn secondary" data-action="decode">Base64 Dec</button>
                             <button class="btn secondary" data-action="url-encode">URL Enc</button>
                             <button class="btn secondary" data-action="url-decode">URL Dec</button>
                             <button class="btn secondary" data-action="jwt-decode">JWT Dec</button>
                         </div>
-                        <div class="action-group">
-                            <span class="group-label">Hashes</span>
+                        <div class="action-group" data-category="security">
+                            <span class="group-label" data-i18n="security">Security</span>
+                            <button class="btn secondary" data-action="generate-password" data-i18n="passwordGenerator">Password generator</button>
+                        </div>
+                        <div class="action-group" data-category="security">
+                            <span class="group-label" data-i18n="hashes">Hashes</span>
                             <button class="btn secondary" data-action="hex-encode">Hex</button>
-                            <button class="btn secondary" data-action="bin-encode">Binary</button>
+                            <button class="btn secondary" data-action="bin-encode">Binario</button>
                             <button class="btn secondary" data-action="sha1-hash">SHA-1</button>
                             <button class="btn secondary" data-action="sha256-hash">SHA-256</button>
                             <button class="btn secondary" data-action="sha512-hash">SHA-512</button>
                             <button class="btn secondary" data-action="html-entities">HTML</button>
                         </div>
-                        <div class="action-group">
-                            <span class="group-label">Format</span>
+                        <div class="action-group" data-category="text">
+                            <span class="group-label" data-i18n="formatGroup">Format</span>
                             <button class="btn secondary" data-action="camelcase">camelCase</button>
                             <button class="btn secondary" data-action="snakecase">snake_case</button>
                             <button class="btn secondary" data-action="kebabcase">kebab-case</button>
-                            <button class="btn secondary" data-action="upper">UPPERCASE</button>
-                            <button class="btn secondary" data-action="lower">lowercase</button>
+                            <button class="btn secondary" data-action="upper">MAYÚSCULAS</button>
+                            <button class="btn secondary" data-action="lower">minúsculas</button>
                         </div>
-                        <div class="action-group">
-                            <span class="group-label">Utilities</span>
-                            <button class="btn secondary" data-action="diff-check">Compare</button>
-                            <button class="btn secondary accent-action" data-action="open-diff-modal">Visual diff</button>
+                        <div class="action-group" data-category="utilities">
+                            <span class="group-label" data-i18n="utilities">Utilities</span>
+                            <button class="btn secondary" data-action="color-info" data-i18n="colorInfo">Color info</button>
+                            <button class="btn secondary" data-action="open-http-modal">HTTP Builder</button>
+                            <button class="btn secondary" data-action="open-schema-modal">JSON Schema</button>
+                            <button class="btn secondary" data-action="open-log-modal">Analyze logs</button>
+                            <button class="btn secondary" data-action="open-json-diff-modal">JSON diff</button>
+                            <button class="btn secondary" data-action="diff-check">Comparar</button>
+                            <button class="btn secondary accent-action" data-action="open-diff-modal">Diff visual</button>
                             <button class="btn secondary accent-action" data-action="open-jsonpath-modal">JSONPath</button>
                             <button class="btn secondary accent-action" data-action="open-regex-modal">Regex</button>
                             <button class="btn secondary" data-action="timestamp">Timestamp</button>
-                            <button class="btn secondary" data-action="timestamp-now">Current timestamp</button>
-                            <button class="btn secondary" data-action="unique-lines">Unique lines</button>
+                            <button class="btn secondary" data-action="timestamp-now">Timestamp actual</button>
+                            <button class="btn secondary" data-action="unique-lines">Líneas únicas</button>
                             <button class="btn secondary" data-action="mock-json">Mock JSON</button>
                             <button class="btn secondary" data-action="uuid">UUID v4</button>
-                            <button class="btn ghost" data-action="clear">Clear</button>
+                            <button class="btn ghost" data-action="clear" data-i18n="clear">Clear</button>
                         </div>
                     </div>
                 </section>
-                <section class="pane output-pane" id="pane-output" aria-label="Output Panel">
+                <section class="pane output-pane" id="pane-output" aria-label="Output Panel" data-i18n-aria-label="outputPanel">
                     <div class="pane-header-row">
-                        <label for="main-output">Result</label>
+                        <label for="main-output" data-i18n="result">Result</label>
                         <div class="pane-actions">
                             <span id="stats-info" class="stats-badge">0 B</span>
-                            <button class="btn-tool" data-action="swap" title="Move to input">
+                            <button class="btn-tool" data-action="swap" title="Mover a entrada">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16V4M7 4L3 8M7 4l4 4M17 8v12M17 20l4-4M17 20l-4-4"/></svg>
-                                Move to input
+                                <span data-i18n="moveToInput">Input</span>
                             </button>
-                            <button class="btn-tool" data-action="copy" title="Copy">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="..."/></svg>
-                                Copy
+                            <button class="btn-tool" data-action="copy" title="Copiar">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                <span data-i18n="copy">Copy</span>
                             </button>
-                            <button class="btn-tool" data-action="download" title="Download">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="..."/></svg>
-                                Download
+                            <button class="btn-tool" data-action="download" title="Descargar">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                <span data-i18n="download">Download</span>
                             </button>
-                            <button class="btn-tool" data-action="toggle-fullscreen" data-target="pane-output" title="Fullscreen">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0"/></svg>
+                            <button class="btn-tool" data-action="toggle-fullscreen" data-target="pane-output" title="Pantalla completa">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
                             </button>
                         </div>
                     </div>
                     <div class="textarea-wrapper">
-                        <textarea id="main-output" readonly spellcheck="false" placeholder="Result will appear here..."></textarea>
+                        <textarea id="main-output" readonly spellcheck="false" placeholder="The result will appear here..." data-i18n-placeholder="resultPlaceholder"></textarea>
                     </div>
                     <div id="error-box" class="error-box hidden" role="alert">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"/></svg>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
                         <span id="error-message"></span>
                     </div>
                 </section>
@@ -191,17 +237,17 @@
     <div id="diff-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="diff-modal-title">
         <div class="modal-card wide-modal">
             <div class="modal-header">
-                <h3 id="diff-modal-title">Visual Diff</h3>
+                <h3 id="diff-modal-title">Diff visual</h3>
                 <button id="close-diff-btn" class="btn-close">&times;</button>
             </div>
             <div class="diff-toolbar">
-                <span class="diff-legend removed-legend">- Removed</span>
-                <span class="diff-legend added-legend">+ Added</span>
+                <span class="diff-legend removed-legend">- Eliminado</span>
+                <span class="diff-legend added-legend">+ Añadido</span>
                 <span id="diff-summary" class="file-hint"></span>
             </div>
             <div id="diff-results-panel" class="diff-results-box"></div>
             <div class="modal-footer">
-                <button class="btn secondary" id="cancel-diff-btn">Close</button>
+                <button class="btn secondary" id="cancel-diff-btn">Cerrar</button>
             </div>
         </div>
     </div>
@@ -212,14 +258,14 @@
                 <button id="close-jsonpath-btn" class="btn-close">&times;</button>
             </div>
             <div class="modal-body">
-                <label for="jsonpath-query">Query</label>
+                <label for="jsonpath-query">Consulta</label>
                 <input id="jsonpath-query" class="modal-input" value="$.user" placeholder="$.users[*].email">
-                <span class="file-hint">Examples: <code>$.user.name</code>, <code>$.items[0]</code>, <code>$.users[*]</code></span>
+                <span class="file-hint">Ejemplos: <code>$.user.name</code>, <code>$.items[0]</code>, <code>$.users[*]</code></span>
                 <div id="jsonpath-results-panel" class="jsonpath-results-box"></div>
             </div>
             <div class="modal-footer">
-                <button class="btn secondary" id="close-jsonpath-footer">Close</button>
-                <button class="btn primary" id="apply-jsonpath-btn">Apply result</button>
+                <button class="btn secondary" id="close-jsonpath-footer">Cerrar</button>
+                <button class="btn primary" id="apply-jsonpath-btn">Volcar resultado</button>
             </div>
         </div>
     </div>
@@ -232,40 +278,40 @@
             <div class="modal-body">
                 <div class="regex-grid">
                     <div class="regex-col">
-                        <label for="regex-pattern">Pattern:</label>
-                        <input type="text" id="regex-pattern" class="modal-input" placeholder="Regex" value="(?<proto>https?):\\/\\/(?<domain>[^\s]+)">
+                        <label for="regex-pattern">Patrón:</label>
+                        <input type="text" id="regex-pattern" class="modal-input" placeholder="Regex" value="(?<proto>https?):\/\/(?<domain>[^\s]+)">
                         <div class="flags-group">
                             <label><input type="checkbox" id="flag-g" checked> global (g)</label>
                             <label><input type="checkbox" id="flag-i" checked> ignore case (i)</label>
                             <label><input type="checkbox" id="flag-m"> multiline (m)</label>
                         </div>
-                        <label for="regex-test-text">Test:</label>
-                        <textarea id="regex-test-text" class="modal-textarea" placeholder="Test text..."></textarea>
+                        <label for="regex-test-text">Prueba:</label>
+                        <textarea id="regex-test-text" class="modal-textarea" placeholder="Texto de prueba..."></textarea>
                     </div>
                     <div class="regex-col">
-                        <label>Matches:</label>
+                        <label>Coincidencias:</label>
                         <div id="regex-results-panel" class="regex-results-box"></div>
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
-                <button class="btn secondary" id="cancel-regex-btn">Close</button>
-                <button class="btn primary" id="apply-regex-btn">Apply</button>
+                <button class="btn secondary" id="cancel-regex-btn">Cerrar</button>
+                <button class="btn primary" id="apply-regex-btn">Volcar</button>
             </div>
         </div>
     </div>
     <div id="history-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
         <div class="modal-card">
             <div class="modal-header">
-                <h3>History</h3>
+                <h3>Historial</h3>
                 <button id="close-history-btn" class="btn-close">&times;</button>
             </div>
             <div class="modal-body">
                 <div id="history-list" class="history-list-container"></div>
             </div>
             <div class="modal-footer">
-                <button class="btn ghost" id="clear-history-btn">Clear</button>
-                <button class="btn primary" id="close-history-footer">Close</button>
+                <button class="btn ghost" id="clear-history-btn">Limpiar</button>
+                <button class="btn primary" id="close-history-footer">Cerrar</button>
             </div>
         </div>
     </div>
