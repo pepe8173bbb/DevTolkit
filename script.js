@@ -2,13 +2,13 @@ if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         const statusText = document.getElementById('status-text');
         navigator.serviceWorker.register('./sw.js')
-            .then(() => { if (statusText) statusText.textContent = 'PWA Activa'; })
-            .catch(() => { if (statusText) statusText.textContent = 'Modo local'; });
+            .then(() => { if (statusText) statusText.textContent = window.WorkspaceI18n ? window.WorkspaceI18n.t('activePwa') : 'PWA Active'; })
+            .catch(() => { if (statusText) statusText.textContent = window.WorkspaceI18n ? window.WorkspaceI18n.t('localMode') : 'Local mode'; });
     });
 } else {
     window.addEventListener('DOMContentLoaded', () => {
         const statusText = document.getElementById('status-text');
-        if (statusText) statusText.textContent = 'Modo local';
+        if (statusText) statusText.textContent = window.WorkspaceI18n ? window.WorkspaceI18n.t('localMode') : 'Local mode';
     });
 }
 
@@ -243,6 +243,78 @@ function calculateLineDiff(leftText, rightText) {
     return diff;
 }
 
+function formatHtml(text) {
+    const blockTags = new Set(['html', 'head', 'body', 'main', 'section', 'div', 'header', 'footer', 'nav', 'ul', 'ol', 'li', 'form', 'script', 'style']);
+    const tokens = text.replace(/>\s*</g, '><').trim().split(/(?=<)|(?<=>)/).filter(Boolean);
+    let depth = 0;
+    return tokens.map(token => {
+        const tagMatch = token.match(/^<\/?([\w-]+)/);
+        const tagName = tagMatch ? tagMatch[1].toLowerCase() : '';
+        const closing = /^<\//.test(token);
+        const selfClosing = /\/?>$/.test(token) && (/\/>$/.test(token) || /^(br|hr|img|input|meta|link|source)$/i.test(tagName));
+        if (closing && blockTags.has(tagName)) depth = Math.max(0, depth - 1);
+        const formatted = `${'    '.repeat(depth)}${token.trim()}`;
+        if (!closing && blockTags.has(tagName) && !selfClosing && !/^<[^>]+>[^<]*<\//.test(token)) depth++;
+        return formatted;
+    }).join('\n');
+}
+
+function formatDelimitedCode(text, separatorPattern) {
+    let depth = 0;
+    let line = '';
+    const lines = [];
+    let quote = '';
+    const flush = () => { if (line.trim()) lines.push(`${'    '.repeat(depth)}${line.trim()}`); line = ''; };
+    for (let index = 0; index < text.length; index++) {
+        const character = text[index];
+        if (quote) {
+            line += character;
+            if (character === '\\') line += text[++index] || '';
+            else if (character === quote) quote = '';
+            continue;
+        }
+        if (character === '"' || character === "'" || character === '`') { quote = character; line += character; continue; }
+        if (character === '{') { line = `${line.trim()} {`; flush(); depth++; continue; }
+        if (character === '}') { flush(); depth = Math.max(0, depth - 1); line = '}'; if (text[index + 1] !== ';' && text[index + 1] !== ',') flush(); continue; }
+        line += character;
+        if (separatorPattern.test(character) && !line.trim().startsWith('//')) flush();
+    }
+    flush();
+    return lines.join('\n').replace(/[ \t]+$/gm, '');
+}
+
+function formatCss(text) { return formatDelimitedCode(text, /;/); }
+function formatJavaScript(text) { return formatDelimitedCode(text, /;/); }
+
+function generatePassword(lengthText) {
+    const length = Math.min(128, Math.max(8, Number.parseInt(lengthText, 10) || 24));
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*_-+=';
+    const values = new Uint32Array(length);
+    crypto.getRandomValues(values);
+    return Array.from(values, value => alphabet[value % alphabet.length]).join('');
+}
+
+function colorInfo(value) {
+    const normalized = value.trim().replace(/^#/, '');
+    if (!/^(?:[\da-f]{3}|[\da-f]{6})$/i.test(normalized)) throw new Error('Use a HEX color such as #10b981.');
+    const hex = normalized.length === 3 ? normalized.split('').map(character => character + character).join('') : normalized;
+    const red = Number.parseInt(hex.slice(0, 2), 16);
+    const green = Number.parseInt(hex.slice(2, 4), 16);
+    const blue = Number.parseInt(hex.slice(4, 6), 16);
+    const max = Math.max(red, green, blue) / 255;
+    const min = Math.min(red, green, blue) / 255;
+    const lightness = (max + min) / 2;
+    const saturation = max === min ? 0 : (max - min) / (1 - Math.abs(2 * lightness - 1));
+    let hue = 0;
+    if (max !== min) {
+        if (max === red / 255) hue = 60 * (((green - blue) / 255) / (max - min) % 6);
+        else if (max === green / 255) hue = 60 * (((blue - red) / 255) / (max - min) + 2);
+        else hue = 60 * (((red - green) / 255) / (max - min) + 4);
+    }
+    if (hue < 0) hue += 360;
+    return `HEX: #${hex.toUpperCase()}\nRGB: rgb(${red}, ${green}, ${blue})\nHSL: hsl(${Math.round(hue)}, ${Math.round(saturation * 100)}%, ${Math.round(lightness * 100)}%)`;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     const dropZone = document.getElementById('pane-input');
     const dropzoneBox = document.getElementById('dropzoneBox');
@@ -254,6 +326,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const statsInfo = document.getElementById('stats-info');
     const toast = document.getElementById('toast');
     const themeSelect = document.getElementById('theme-select');
+    const languageSelect = document.getElementById('language-select');
+    const toolSearch = document.getElementById('tool-search');
+    const toolCategory = document.getElementById('tool-category');
+    const sqlIndent = document.getElementById('sql-indent');
+    const toolCount = document.getElementById('tool-count');
     const gridSplit = document.getElementById('grid-split');
     const regexModal = document.getElementById('regex-modal');
     const regexPatternInput = document.getElementById('regex-pattern');
@@ -291,6 +368,36 @@ document.addEventListener('DOMContentLoaded', () => {
         showToast(`Tema: ${theme.toUpperCase()}`);
     });
 
+    if (window.WorkspaceI18n && languageSelect) {
+        languageSelect.value = window.WorkspaceI18n.language;
+        languageSelect.addEventListener('change', e => window.WorkspaceI18n.setLanguage(e.target.value));
+    }
+
+    function filterTools() {
+        const query = toolSearch.value.trim().toLowerCase();
+        const category = toolCategory.value;
+        const groups = [...document.querySelectorAll('.action-group')];
+        let visibleTools = 0;
+        groups.forEach(group => {
+            const matchesCategory = category === 'all' || group.dataset.category === category;
+            const buttons = [...group.querySelectorAll('[data-action]')];
+            const matchesQuery = button => {
+                const visibleLabel = button.textContent.toLowerCase();
+                const translationKey = (button.dataset.i18n || '').toLowerCase();
+                return visibleLabel.includes(query) || translationKey.includes(query);
+            };
+            const matchingButtons = buttons.filter(matchesQuery);
+            buttons.forEach(button => { button.hidden = Boolean(query) && !matchesQuery(button); });
+            const visible = matchesCategory && (!query || matchingButtons.length > 0);
+            group.classList.toggle('tool-hidden', !visible);
+            if (visible) visibleTools += query ? matchingButtons.length : buttons.length;
+        });
+        toolCount.textContent = `${visibleTools} ${visibleTools === 1 ? 'tool' : 'tools'}`;
+    }
+    toolSearch.addEventListener('input', filterTools);
+    toolCategory.addEventListener('change', filterTools);
+    filterTools();
+
     function saveToHistory(text, type = 'Transformación') {
         if (!text || text.length < 3) return;
         try {
@@ -313,7 +420,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const history = JSON.parse(localStorage.getItem('workspace_history') || '[]');
             historyList.innerHTML = '';
             if (history.length === 0) {
-                historyList.innerHTML = '<p class="file-hint">Historial vacío.</p>';
+                historyList.innerHTML = `<p class="file-hint">${window.WorkspaceI18n.t('emptyHistory')}</p>`;
                 return;
             }
             history.forEach(item => {
@@ -347,7 +454,7 @@ document.addEventListener('DOMContentLoaded', () => {
     clearHistoryBtn.addEventListener('click', () => {
         localStorage.removeItem('workspace_history');
         renderHistory();
-        showToast('Historial borrado');
+        showToast(window.WorkspaceI18n.t('clearHistory'));
     });
 
     mainInput.addEventListener('input', updateStats);
@@ -509,7 +616,7 @@ document.addEventListener('DOMContentLoaded', () => {
         link.click();
         link.remove();
         setTimeout(() => URL.revokeObjectURL(url), 0);
-        showToast('Sesión exportada');
+        showToast(window.WorkspaceI18n.t('exported'));
     }
 
     applyRegexBtn.addEventListener('click', () => {
@@ -600,6 +707,15 @@ document.addEventListener('DOMContentLoaded', () => {
             let result = '';
             switch (action) {
                 case 'format': result = JSON.stringify(parseJSONSafe(text), null, 4); break;
+                case 'format-sql': {
+                    const indent = sqlIndent.value === 'tab' ? '\t' : ' '.repeat(Number(sqlIndent.value));
+                    result = window.SqlFormatter.format(text, { indent });
+                    break;
+                }
+                case 'format-html': result = formatHtml(text); break;
+                case 'format-css': result = formatCss(text); break;
+                case 'format-js': result = formatJavaScript(text); break;
+                case 'color-info': result = colorInfo(text); break;
                 case 'minify': result = JSON.stringify(parseJSONSafe(text)); break;
                 case 'lint-check': result = validateAndLintStructure(text); break;
                 case 'json-to-yaml': result = window.jsyaml ? window.jsyaml.dump(parseJSONSafe(text)) : ''; break;
@@ -635,6 +751,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 case 'timestamp-now': result = String(Math.floor(Date.now() / 1000)); break;
                 case 'unique-lines': result = uniqueLines(text); break;
                 case 'uuid': result = crypto.randomUUID(); break;
+                case 'generate-password': result = generatePassword(text); break;
                 case 'clear':
                     mainInput.value = '';
                     mainOutput.value = '';
@@ -650,7 +767,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 case 'copy':
                     if (mainOutput.value) {
                         await copyText(mainOutput.value);
-                        showToast('Copiado');
+                        showToast(window.WorkspaceI18n.t('copied'));
                     }
                     return;
                 case 'download':
@@ -659,7 +776,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const url = URL.createObjectURL(blob);
                     const a = document.createElement('a'); a.href = url; a.download = 'data.txt'; a.click();
                     setTimeout(() => URL.revokeObjectURL(url), 0);
-                    showToast('Descarga iniciada');
+                    showToast(window.WorkspaceI18n.t('downloadStarted'));
                     return;
             }
             mainOutput.value = result;
