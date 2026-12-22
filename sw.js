@@ -1,4 +1,4 @@
-const CACHE_NAME = 'workspace-pro-v5.5-pwa';
+const CACHE_NAME = 'workspace-pro-v5.6-pwa';
 const ASSETS_TO_CACHE = [
     './', './index.html', './style.css', './device-layout.js', './script.js', './manifest.json',
     './lib/js-yaml.min.js', './lib/i18n.js', './lib/sql-formatter.js',
@@ -16,12 +16,18 @@ self.addEventListener('fetch', (event) => {
     if (event.request.method !== 'GET') return;
     event.respondWith(
         caches.open(CACHE_NAME).then(async (cache) => {
-            const cachedResponse = await cache.match(event.request);
-            const fetchPromise = fetch(event.request).then((networkResponse) => {
-                if (networkResponse && networkResponse.status === 200) cache.put(event.request, networkResponse.clone());
+            try {
+                const networkResponse = await fetch(event.request);
+                if (networkResponse && networkResponse.status === 200) {
+                    await cache.put(event.request, networkResponse.clone());
+                }
                 return networkResponse;
-            }).catch(() => cachedResponse);
-            return cachedResponse || fetchPromise;
+            } catch (_) {
+                const cachedResponse = await cache.match(event.request);
+                if (cachedResponse) return cachedResponse;
+                if (event.request.mode === 'navigate') return cache.match('./index.html');
+                return Response.error();
+            }
         })
     );
 });
