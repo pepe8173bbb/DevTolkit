@@ -224,6 +224,39 @@
                             </button>
                         </div>
                     </div>
+                    <section id="media-preview-card" class="media-preview-card hidden" aria-live="polite">
+                        <div class="media-preview-heading">
+                            <div>
+                                <span class="section-kicker" data-i18n="mediaPreview">Media preview</span>
+                                <span class="media-local-badge" data-i18n="mediaLocal">LOCAL · NO UPLOAD</span>
+                            </div>
+                            <h3 id="media-file-name"></h3>
+                        </div>
+                        <div class="media-preview-content">
+                            <div class="media-preview-stage">
+                                <img id="media-preview-image" class="hidden" alt="">
+                                <video id="media-preview-video" class="hidden" controls playsinline preload="metadata" data-i18n-aria-label="mediaPreview"></video>
+                            </div>
+                            <dl class="media-details">
+                                <div class="media-detail">
+                                    <dt data-i18n="mediaType">Format</dt>
+                                    <dd id="media-file-type"></dd>
+                                </div>
+                                <div class="media-detail">
+                                    <dt data-i18n="mediaOriginalSize">Original size</dt>
+                                    <dd id="media-original-size"></dd>
+                                </div>
+                                <div class="media-detail">
+                                    <dt data-i18n="mediaBase64Size">Base64 size</dt>
+                                    <dd id="media-base64-size"></dd>
+                                </div>
+                                <div class="media-detail">
+                                    <dt data-i18n="mediaDimensions">Dimensions / duration</dt>
+                                    <dd id="media-dimensions"></dd>
+                                </div>
+                            </dl>
+                        </div>
+                    </section>
                     <div class="textarea-wrapper">
                         <textarea id="main-output" readonly spellcheck="false" placeholder="The result will appear here..." data-i18n-placeholder="resultPlaceholder"></textarea>
                     </div>

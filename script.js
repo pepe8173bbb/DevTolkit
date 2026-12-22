@@ -321,6 +321,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const fileInput = document.getElementById('file-input');
     const mainInput = document.getElementById('main-input');
     const mainOutput = document.getElementById('main-output');
+    const mediaPreviewCard = document.getElementById('media-preview-card');
+    const mediaPreviewImage = document.getElementById('media-preview-image');
+    const mediaPreviewVideo = document.getElementById('media-preview-video');
+    const mediaFileName = document.getElementById('media-file-name');
+    const mediaFileType = document.getElementById('media-file-type');
+    const mediaOriginalSize = document.getElementById('media-original-size');
+    const mediaBase64Size = document.getElementById('media-base64-size');
+    const mediaDimensions = document.getElementById('media-dimensions');
     const errorBox = document.getElementById('error-box');
     const errorMessage = document.getElementById('error-message');
     const statsInfo = document.getElementById('stats-info');
@@ -357,6 +365,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const closeHistoryFooter = document.getElementById('close-history-footer');
     const clearHistoryBtn = document.getElementById('clear-history-btn');
     const MAX_FILE_SIZE = 50 * 1024 * 1024;
+    let mediaPreviewUrl = '';
+    let activeMediaReader = null;
     
     const savedTheme = localStorage.getItem('workspace_theme') || 'default';
     document.documentElement.setAttribute('data-theme', savedTheme);
@@ -457,7 +467,10 @@ document.addEventListener('DOMContentLoaded', () => {
         showToast(window.WorkspaceI18n.t('clearHistory'));
     });
 
-    mainInput.addEventListener('input', updateStats);
+    mainInput.addEventListener('input', () => {
+        clearMediaPreview();
+        updateStats();
+    });
     mainOutput.addEventListener('input', updateStats);
 
     const examples = {
@@ -468,6 +481,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     document.querySelectorAll('[data-example]').forEach(button => {
         button.addEventListener('click', () => {
+            clearMediaPreview();
             mainInput.value = examples[button.dataset.example];
             mainOutput.value = '';
             hideError();
@@ -700,6 +714,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (target) target.classList.toggle('fullscreen');
             return;
         }
+        if (action !== 'copy' && action !== 'download') clearMediaPreview();
         
         const text = mainInput.value;
         hideError();
@@ -856,6 +871,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     
     function handleFile(file) {
+        if (!mediaPreviewCard.classList.contains('hidden')) {
+            mainOutput.value = '';
+            updateStats();
+        }
+        clearMediaPreview();
         hideError();
         if (file.size > MAX_FILE_SIZE) { showError('Archivo excede 50MB'); return; }
         if (isMediaFile(file)) { handleMediaFile(file); return; }
@@ -867,23 +887,88 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function isMediaFile(file) {
         return file.type.startsWith('image/')
-            || file.type.startsWith('video/')
-            || /\.(avif|bmp|gif|jpe?g|png|svg|webp|3gp|m4v|mkv|mov|mp4|ogv|webm)$/i.test(file.name);
+            || isVideoFile(file)
+            || /\.(avif|bmp|gif|jpe?g|png|svg|webp)$/i.test(file.name);
+    }
+
+    function isVideoFile(file) {
+        return file.type.startsWith('video/') || /\.(3gp|m4v|mkv|mov|mp4|ogv|webm)$/i.test(file.name);
     }
 
     function handleMediaFile(file) {
+        mediaPreviewUrl = URL.createObjectURL(file);
+        mediaPreviewCard.classList.remove('hidden');
+        mediaFileName.textContent = file.name;
+        mediaFileType.textContent = file.type || 'application/octet-stream';
+        mediaOriginalSize.textContent = formatBytes(file.size);
+        mediaBase64Size.textContent = '…';
+        mediaDimensions.textContent = '—';
+
+        if (isVideoFile(file)) {
+            mediaPreviewVideo.classList.remove('hidden');
+            mediaPreviewVideo.src = mediaPreviewUrl;
+            mediaPreviewVideo.onloadedmetadata = () => {
+                const dimensions = `${mediaPreviewVideo.videoWidth} × ${mediaPreviewVideo.videoHeight} px`;
+                mediaDimensions.textContent = Number.isFinite(mediaPreviewVideo.duration)
+                    ? `${dimensions} · ${formatMediaDuration(mediaPreviewVideo.duration)}`
+                    : dimensions;
+            };
+        } else {
+            mediaPreviewImage.classList.remove('hidden');
+            mediaPreviewImage.alt = file.name;
+            mediaPreviewImage.src = mediaPreviewUrl;
+            mediaPreviewImage.onload = () => {
+                mediaDimensions.textContent = `${mediaPreviewImage.naturalWidth} × ${mediaPreviewImage.naturalHeight} px`;
+            };
+        }
+
         const reader = new FileReader();
+        activeMediaReader = reader;
         reader.onload = e => {
+            if (activeMediaReader !== reader) return;
+            activeMediaReader = null;
             if (typeof e.target.result !== 'string') {
+                clearMediaPreview();
                 showError('No se pudo convertir el archivo a Base64.');
                 return;
             }
             mainOutput.value = e.target.result;
+            mediaBase64Size.textContent = formatBytes(e.target.result.length);
             updateStats(e.target.result.length);
             showToast(window.WorkspaceI18n.t('mediaEncoded'));
         };
-        reader.onerror = () => showError('No se pudo convertir el archivo a Base64.');
+        reader.onerror = () => {
+            if (activeMediaReader !== reader) return;
+            activeMediaReader = null;
+            clearMediaPreview();
+            showError('No se pudo convertir el archivo a Base64.');
+        };
         reader.readAsDataURL(file);
+    }
+
+    function clearMediaPreview() {
+        if (activeMediaReader?.readyState === FileReader.LOADING) activeMediaReader.abort();
+        activeMediaReader = null;
+        if (mediaPreviewUrl) URL.revokeObjectURL(mediaPreviewUrl);
+        mediaPreviewUrl = '';
+        mediaPreviewImage.onload = null;
+        mediaPreviewImage.removeAttribute('src');
+        mediaPreviewImage.classList.add('hidden');
+        mediaPreviewVideo.pause();
+        mediaPreviewVideo.onloadedmetadata = null;
+        mediaPreviewVideo.removeAttribute('src');
+        mediaPreviewVideo.load();
+        mediaPreviewVideo.classList.add('hidden');
+        mediaPreviewCard.classList.add('hidden');
+    }
+
+    function formatMediaDuration(seconds) {
+        const totalSeconds = Math.floor(seconds);
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const remainingSeconds = totalSeconds % 60;
+        const formattedTime = `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
+        return hours ? `${hours}:${formattedTime}` : formattedTime;
     }
     
     function showError(msg) { errorMessage.innerText = msg; errorBox.classList.remove('hidden'); }
