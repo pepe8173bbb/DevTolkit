@@ -166,6 +166,34 @@ textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent
 .history-item:hover { border-color: var(--accent); }
 .history-snippet { font-family: 'JetBrains Mono', monospace; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 320px; }
 
+body[data-device-layout="mobile"] {
+    height: auto; min-height: 100dvh; overflow: auto;
+}
+body[data-device-layout="mobile"] .app-container {
+    height: auto; min-height: 100dvh; width: 100%;
+}
+body[data-device-layout="mobile"] .workspace-main {
+    flex: none; overflow: visible;
+}
+body[data-device-layout="mobile"] .grid-split {
+    grid-template-columns: minmax(0, 1fr); height: auto;
+}
+body[data-device-layout="mobile"] .pane {
+    min-width: 0;
+}
+body[data-device-layout="mobile"] .textarea-wrapper {
+    flex: none; min-height: 180px;
+}
+body[data-device-layout="mobile"] #pane-output .textarea-wrapper {
+    min-height: clamp(220px, 45dvh, 420px);
+}
+body[data-device-layout="mobile"] .actions-container {
+    grid-template-columns: minmax(0, 1fr); max-height: 320px;
+}
+body[data-device-layout="desktop"] .grid-split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
 @media (max-width: 900px) {
     body { overflow: auto; height: auto; }
     .grid-split { grid-template-columns: 1fr; height: auto; }

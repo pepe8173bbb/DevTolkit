@@ -23,6 +23,7 @@ Kit privado para desarrolladores: transforma JSON, YAML, CSV, JWT y texto direct
 - Probar Regex, limpiar líneas duplicadas y generar UUID.
 - Historial local, exportación de sesión y descarga de resultados.
 - Selector de idioma offline con inglés y español, guardado localmente.
+- Interfaz adaptable que cambia automáticamente entre móvil y escritorio.
 - PWA preparada para funcionar offline cuando se sirve desde HTTPS.
 
 ## Uso local
