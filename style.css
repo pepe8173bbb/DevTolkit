@@ -99,6 +99,26 @@ label { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-tra
 .feedback-link:hover, .feedback-link:focus-visible { text-decoration: underline; }
 .quick-demo-row { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; }
 .quick-demo-row .group-label { width: auto; margin-right: 0.2rem; }
+.format-detector { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.55rem 0.65rem; border: 1px solid var(--border-color); border-radius: 9px; background: var(--bg-input); }
+.format-detector > div { display: flex; flex-direction: column; gap: 0.15rem; }
+.format-detector strong { font-size: 0.76rem; }
+.format-detector[data-format="json"] { border-color: color-mix(in srgb, var(--accent) 45%, var(--border-color)); }
+.format-detector[data-format="jwt"] { border-color: color-mix(in srgb, #f59e0b 55%, var(--border-color)); }
+.workflow-section { display: flex; flex-direction: column; gap: 0.45rem; }
+.workflow-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.75rem; }
+.workflow-heading > div { display: flex; flex-direction: column; gap: 0.12rem; }
+.workflow-heading strong { font-size: 0.78rem; }
+.workflow-status { max-width: 52%; color: var(--text-muted); font-size: 0.65rem; text-align: right; }
+.workflow-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; }
+.workflow-card { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; min-width: 0; padding: 0.45rem; border: 1px solid var(--border-color); border-radius: 9px; background: var(--bg-card); }
+.workflow-card:hover { border-color: var(--accent); }
+.workflow-icon { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 8px; background: var(--accent-glow); color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; font-weight: 800; }
+.workflow-copy { display: flex; min-width: 0; flex-direction: column; gap: 0.08rem; }
+.workflow-copy strong { font-size: 0.72rem; }
+.workflow-copy span { overflow: hidden; color: var(--text-muted); font-size: 0.62rem; text-overflow: ellipsis; white-space: nowrap; }
+.workflow-run { min-height: 30px; padding: 0.32rem 0.55rem; border: 1px solid var(--accent); border-radius: 7px; background: var(--accent-glow); color: var(--accent); font-size: 0.68rem; font-weight: 800; cursor: pointer; }
+.workflow-run:hover, .workflow-run:focus-visible { background: var(--accent); color: #020408; outline: none; }
+.workflow-list[aria-busy="true"] .workflow-run { pointer-events: none; opacity: 0.55; }
 
 .textarea-wrapper { flex: 1; display: flex; min-height: 120px; }
 textarea { background-color: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.85rem; border-radius: 10px; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; resize: none; width: 100%; outline: none; line-height: 1.5; }
@@ -242,6 +262,7 @@ body[data-device-layout="desktop"] .grid-split {
     body { overflow: auto; height: auto; }
     .grid-split { grid-template-columns: 1fr; height: auto; }
     .regex-grid { grid-template-columns: 1fr; }
+    .workflow-list { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 600px) {
@@ -262,6 +283,9 @@ body[data-device-layout="desktop"] .grid-split {
     .group-label { width: 100%; }
     .quick-demo-row .group-label { flex-basis: 100%; }
     .quick-start-meta { padding-left: 0; }
+    .format-detector { align-items: flex-start; }
+    .workflow-heading { align-items: flex-start; flex-direction: column; }
+    .workflow-status { max-width: none; text-align: left; }
     .tool-shortcuts { grid-template-columns: minmax(0, 1fr); }
     .shortcut-key { display: none; }
     .btn-tool { padding: 0.32rem 0.45rem; }

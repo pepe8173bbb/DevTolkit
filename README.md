@@ -14,6 +14,8 @@ Kit privado para desarrolladores: transforma JSON, YAML, CSV, JWT y texto direct
 - Formatear HTML, CSS y JavaScript desde el navegador.
 - Generar contraseñas aleatorias seguras y convertir colores HEX, RGB y HSL.
 - Buscar herramientas por nombre, filtrarlas por categoría y elegir la indentación SQL.
+- Detectar automáticamente JSON, YAML, CSV, JWT, SQL y otros formatos al pegar datos.
+- Ejecutar workflows locales encadenados como preparar JSON, convertir CSV a API o inspeccionar JWT.
 - Probar tareas guiadas con un clic, guardar herramientas favoritas y volver a las recientes.
 - Atajos de teclado: `Ctrl/⌘ + K` para buscar y `Ctrl/⌘ + Enter` para formatear JSON.
 - Convertir JSON, YAML y CSV.
