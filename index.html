@@ -13,9 +13,6 @@
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310b981' stroke-width='2.5'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>">
     <link rel="stylesheet" href="style.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <script src="lib/js-yaml.min.js"></script>
     <script src="lib/i18n.js"></script>
     <script src="lib/sql-formatter.js"></script>
@@ -118,6 +115,23 @@
                         <button class="example-chip" data-example="csv">CSV</button>
                         <button class="example-chip" data-example="jwt">JWT</button>
                     </div>
+                    <div class="format-detector" id="format-detector" data-format="empty" aria-live="polite">
+                        <div>
+                            <span class="section-kicker" data-i18n="smartDetection">Detección inteligente</span>
+                            <strong id="detected-format" data-i18n="waitingForData">Esperando datos</strong>
+                        </div>
+                        <button class="workflow-run" id="detector-action" type="button" hidden data-i18n="useTool">Usar herramienta</button>
+                    </div>
+                    <section class="workflow-section" aria-labelledby="workflow-title">
+                        <div class="workflow-heading">
+                            <div>
+                                <span class="section-kicker" data-i18n="localWorkflows">Workflows locales</span>
+                                <strong id="workflow-title" data-i18n="workflowTitle">Transformaciones en cadena</strong>
+                            </div>
+                            <span id="workflow-status" class="workflow-status" aria-live="polite" data-i18n="workflowLocalOnly">Todo ocurre en este navegador.</span>
+                        </div>
+                        <div id="workflow-list" class="workflow-list"></div>
+                    </section>
                     <div class="quick-demo-row" aria-label="Tareas de ejemplo" data-i18n-aria-label="quickDemos">
                         <span class="group-label" data-i18n="runDemo">Ejecutar ejemplo</span>
                         <button class="example-chip" data-demo-action="format" data-i18n="demoFormatJson">Formatear JSON</button>
@@ -389,6 +403,9 @@
     </div>
     <div id="toast" class="toast hidden" aria-live="polite"></div>
     <script src="device-layout.js"></script>
+    <script src="lib/format-detector.js"></script>
+    <script src="lib/workflows.js"></script>
     <script src="script.js"></script>
+    <script src="lib/workspace-enhancements.js"></script>
 </body>
 </html>
