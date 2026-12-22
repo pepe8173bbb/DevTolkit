@@ -63,6 +63,9 @@ test('HTML loads enhancement modules and service worker caches them', () => {
     }
 
     assert.ok(!html.includes('fonts.googleapis.com'), 'HTML still depends on an external font');
+    assert.ok(html.includes('lib/workspace-enhancements.js?v=1.1'), 'enhancement script is not cache-busted');
+    assert.ok(serviceWorker.includes('v5.6-pwa'), 'service worker cache is not versioned for the fix');
+    assert.ok(serviceWorker.includes('networkResponse'), 'service worker does not prefer fresh network responses');
 });
 
 test('English and Spanish translations include workflow labels', () => {
