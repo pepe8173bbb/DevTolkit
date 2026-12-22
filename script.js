@@ -476,9 +476,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    function updateStats() {
+    function updateStats(byteLength) {
         const text = mainOutput.value || mainInput.value;
-        const bytes = new TextEncoder().encode(text).length;
+        const bytes = byteLength ?? new TextEncoder().encode(text).length;
         statsInfo.innerText = `${formatBytes(bytes)}`;
     }
 
@@ -856,11 +856,34 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     
     function handleFile(file) {
+        hideError();
         if (file.size > MAX_FILE_SIZE) { showError('Archivo excede 50MB'); return; }
+        if (isMediaFile(file)) { handleMediaFile(file); return; }
         const reader = new FileReader();
         reader.onload = e => { mainInput.value = e.target.result; updateStats(); };
         reader.onerror = () => showError('No se pudo leer el archivo.');
         reader.readAsText(file);
+    }
+
+    function isMediaFile(file) {
+        return file.type.startsWith('image/')
+            || file.type.startsWith('video/')
+            || /\.(avif|bmp|gif|jpe?g|png|svg|webp|3gp|m4v|mkv|mov|mp4|ogv|webm)$/i.test(file.name);
+    }
+
+    function handleMediaFile(file) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            if (typeof e.target.result !== 'string') {
+                showError('No se pudo convertir el archivo a Base64.');
+                return;
+            }
+            mainOutput.value = e.target.result;
+            updateStats(e.target.result.length);
+            showToast(window.WorkspaceI18n.t('mediaEncoded'));
+        };
+        reader.onerror = () => showError('No se pudo convertir el archivo a Base64.');
+        reader.readAsDataURL(file);
     }
     
     function showError(msg) { errorMessage.innerText = msg; errorBox.classList.remove('hidden'); }

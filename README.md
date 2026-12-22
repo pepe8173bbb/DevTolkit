@@ -18,6 +18,7 @@ Kit privado para desarrolladores: transforma JSON, YAML, CSV, JWT y texto direct
 - Generar tipos TypeScript y JSON de prueba.
 - Explorar JSONPath y comparar cambios con diff visual.
 - Codificar Base64, URL, hexadecimal y binario.
+- Convertir imágenes, GIFs y vídeos a Base64 desde el navegador (hasta 50 MB, sin subirlos).
 - Decodificar JWT y convertir timestamps.
 - Calcular SHA-1, SHA-256 y SHA-512.
 - Probar Regex, limpiar líneas duplicadas y generar UUID.
@@ -36,7 +37,7 @@ No necesita instalación ni dependencias de Node:
 
 ## Privacidad
 
-El procesamiento ocurre en el navegador. El historial se guarda únicamente en `localStorage` y la exportación de sesión solo ocurre cuando la solicitas. No hay backend ni analítica incluida.
+El procesamiento ocurre en el navegador. Las imágenes, GIFs y vídeos se convierten localmente y no se guardan en el historial. El historial se guarda únicamente en `localStorage` y la exportación de sesión solo ocurre cuando la solicitas. No hay backend ni analítica incluida.
 
 No pegues secretos en herramientas de terceros ni compartas una sesión exportada si contiene datos sensibles.
 

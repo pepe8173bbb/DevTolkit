@@ -79,6 +79,7 @@ label { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-tra
 .dropzone-box:hover { border-color: var(--accent); background: var(--bg-input); }
 .dropzone-icon-wrapper { background: var(--bg-card); padding: 5px; border-radius: 6px; color: var(--accent); border: 1px solid var(--border-color); }
 .dropzone-text p { font-size: 0.78rem; color: var(--text-main); }
+.dropzone-text .file-hint { font-size: 0.68rem; color: var(--text-muted); }
 .quick-examples { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
 .example-chip { background: transparent; color: var(--accent); border: 1px solid var(--border-color); border-radius: 999px; padding: 0.3rem 0.65rem; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
 .example-chip:hover, .example-chip:focus-visible { background: var(--accent-glow); border-color: var(--accent); outline: none; }

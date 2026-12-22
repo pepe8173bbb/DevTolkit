@@ -1,6 +1,7 @@
-const CACHE_NAME = 'workspace-pro-v5.1-pwa';
+const CACHE_NAME = 'workspace-pro-v5.2-pwa';
 const ASSETS_TO_CACHE = [
-    './', './index.html', './style.css', './device-layout.js', './script.js', './manifest.json', './lib/js-yaml.min.js'
+    './', './index.html', './style.css', './device-layout.js', './script.js', './manifest.json',
+    './lib/js-yaml.min.js', './lib/i18n.js', './lib/sql-formatter.js'
 ];
 self.addEventListener('install', (event) => {
     event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE)).then(() => self.skipWaiting()));
