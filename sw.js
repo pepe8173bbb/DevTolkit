@@ -1,4 +1,4 @@
-const CACHE_NAME = 'workspace-pro-v5.3-pwa';
+const CACHE_NAME = 'workspace-pro-v5.4-pwa';
 const ASSETS_TO_CACHE = [
     './', './index.html', './style.css', './device-layout.js', './script.js', './manifest.json',
     './lib/js-yaml.min.js', './lib/i18n.js', './lib/sql-formatter.js'

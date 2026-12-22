@@ -339,6 +339,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const toolCategory = document.getElementById('tool-category');
     const sqlIndent = document.getElementById('sql-indent');
     const toolCount = document.getElementById('tool-count');
+    const favoriteTools = document.getElementById('favorite-tools');
+    const recentTools = document.getElementById('recent-tools');
     const gridSplit = document.getElementById('grid-split');
     const regexModal = document.getElementById('regex-modal');
     const regexPatternInput = document.getElementById('regex-pattern');
@@ -365,6 +367,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const closeHistoryFooter = document.getElementById('close-history-footer');
     const clearHistoryBtn = document.getElementById('clear-history-btn');
     const MAX_FILE_SIZE = 50 * 1024 * 1024;
+    const FAVORITES_STORAGE_KEY = 'workspace_favorite_tools';
+    const RECENT_STORAGE_KEY = 'workspace_recent_tools';
     let mediaPreviewUrl = '';
     let activeMediaReader = null;
     
@@ -397,16 +401,143 @@ document.addEventListener('DOMContentLoaded', () => {
                 return visibleLabel.includes(query) || translationKey.includes(query);
             };
             const matchingButtons = buttons.filter(matchesQuery);
-            buttons.forEach(button => { button.hidden = Boolean(query) && !matchesQuery(button); });
+            buttons.forEach(button => {
+                const hidden = Boolean(query) && !matchesQuery(button);
+                button.hidden = hidden;
+                const entry = button.closest('.tool-entry');
+                if (entry) entry.hidden = hidden;
+            });
             const visible = matchesCategory && (!query || matchingButtons.length > 0);
             group.classList.toggle('tool-hidden', !visible);
             if (visible) visibleTools += query ? matchingButtons.length : buttons.length;
         });
-        toolCount.textContent = `${visibleTools} ${visibleTools === 1 ? 'tool' : 'tools'}`;
+        const countLabel = window.WorkspaceI18n.t(visibleTools === 1 ? 'toolCountOne' : 'toolCountMany');
+        toolCount.textContent = `${visibleTools} ${countLabel}`;
     }
     toolSearch.addEventListener('input', filterTools);
     toolCategory.addEventListener('change', filterTools);
+    initializeToolShortcuts();
     filterTools();
+
+    function getToolLabel(button) {
+        const translationKey = button.dataset.i18n;
+        return translationKey && window.WorkspaceI18n
+            ? window.WorkspaceI18n.t(translationKey)
+            : button.textContent.trim();
+    }
+
+    function findToolAction(action) {
+        return [...document.querySelectorAll('#actions-container [data-action]')]
+            .find(button => button.dataset.action === action);
+    }
+
+    function readStoredToolList(key) {
+        try {
+            const value = JSON.parse(localStorage.getItem(key) || '[]');
+            if (!Array.isArray(value)) throw new Error('Saved tool list is not an array.');
+            return [...new Set(value.filter(action => typeof action === 'string'))];
+        } catch (error) {
+            console.error(`Could not read saved tool list: ${key}`, error);
+            showError(window.WorkspaceI18n.t('toolPrefsReadError'));
+            return [];
+        }
+    }
+
+    function writeStoredToolList(key, actions) {
+        try {
+            localStorage.setItem(key, JSON.stringify(actions));
+            return true;
+        } catch (error) {
+            console.error(`Could not save tool list: ${key}`, error);
+            showError(window.WorkspaceI18n.t('toolPrefsWriteError'));
+            return false;
+        }
+    }
+
+    function initializeToolShortcuts() {
+        document.querySelectorAll('#actions-container [data-action]').forEach(button => {
+            const entry = document.createElement('span');
+            entry.className = 'tool-entry';
+            button.before(entry);
+            entry.appendChild(button);
+
+            const favoriteToggle = document.createElement('button');
+            favoriteToggle.type = 'button';
+            favoriteToggle.className = 'tool-favorite-toggle';
+            favoriteToggle.dataset.favoriteToggle = button.dataset.action;
+            entry.appendChild(favoriteToggle);
+        });
+        updateFavoriteToggles();
+        renderToolShortcuts();
+    }
+
+    function updateFavoriteToggles() {
+        const favorites = new Set(readStoredToolList(FAVORITES_STORAGE_KEY));
+        document.querySelectorAll('[data-favorite-toggle]').forEach(toggle => {
+            const isFavorite = favorites.has(toggle.dataset.favoriteToggle);
+            const label = getToolLabel(findToolAction(toggle.dataset.favoriteToggle));
+            const actionLabel = window.WorkspaceI18n.t(isFavorite ? 'removeFavorite' : 'addFavorite');
+            toggle.textContent = isFavorite ? '★' : '☆';
+            toggle.setAttribute('aria-pressed', String(isFavorite));
+            toggle.setAttribute('aria-label', `${actionLabel}: ${label}`);
+            toggle.title = `${actionLabel}: ${label}`;
+        });
+    }
+
+    function renderToolShortcutList(container, actions, marker) {
+        container.replaceChildren();
+        actions.forEach(action => {
+            const tool = findToolAction(action);
+            if (!tool) return;
+            const shortcut = document.createElement('button');
+            shortcut.type = 'button';
+            shortcut.className = 'quick-tool-chip';
+            shortcut.dataset.runTool = action;
+            shortcut.setAttribute('aria-label', getToolLabel(tool));
+            shortcut.textContent = `${marker} ${getToolLabel(tool)}`;
+            container.appendChild(shortcut);
+        });
+    }
+
+    function renderToolShortcuts() {
+        const favorites = readStoredToolList(FAVORITES_STORAGE_KEY);
+        const recent = readStoredToolList(RECENT_STORAGE_KEY);
+        renderToolShortcutList(favoriteTools, favorites, '★');
+        renderToolShortcutList(recentTools, recent, '↻');
+    }
+
+    function rememberRecentTool(action) {
+        if (!findToolAction(action)) return;
+        const recent = readStoredToolList(RECENT_STORAGE_KEY);
+        const updated = [action, ...recent.filter(item => item !== action)].slice(0, 5);
+        if (writeStoredToolList(RECENT_STORAGE_KEY, updated)) renderToolShortcuts();
+    }
+
+    document.addEventListener('click', event => {
+        const favoriteToggle = event.target.closest('[data-favorite-toggle]');
+        if (favoriteToggle) {
+            const favorites = readStoredToolList(FAVORITES_STORAGE_KEY);
+            const action = favoriteToggle.dataset.favoriteToggle;
+            const updated = favorites.includes(action)
+                ? favorites.filter(item => item !== action)
+                : [...favorites, action];
+            if (writeStoredToolList(FAVORITES_STORAGE_KEY, updated)) {
+                updateFavoriteToggles();
+                renderToolShortcuts();
+                showToast(window.WorkspaceI18n.t(updated.includes(action) ? 'favoriteAdded' : 'favoriteRemoved'));
+            }
+            return;
+        }
+
+        const shortcut = event.target.closest('[data-run-tool]');
+        if (shortcut) findToolAction(shortcut.dataset.runTool)?.click();
+    });
+
+    window.addEventListener('workspace-language-changed', () => {
+        updateFavoriteToggles();
+        renderToolShortcuts();
+        filterTools();
+    });
 
     function saveToHistory(text, type = 'Transformación') {
         if (!text || text.length < 3) return;
@@ -487,6 +618,20 @@ document.addEventListener('DOMContentLoaded', () => {
             hideError();
             updateStats();
             mainInput.focus();
+        });
+    });
+    const demoExamples = { format: 'json', 'csv-to-json': 'csv', 'jwt-decode': 'jwt' };
+    document.querySelectorAll('[data-demo-action]').forEach(button => {
+        button.addEventListener('click', () => {
+            const action = button.dataset.demoAction;
+            const example = examples[demoExamples[action]];
+            if (!example) return;
+            clearMediaPreview();
+            mainInput.value = example;
+            mainOutput.value = '';
+            hideError();
+            updateStats();
+            findToolAction(action)?.click();
         });
     });
 
@@ -664,6 +809,12 @@ document.addEventListener('DOMContentLoaded', () => {
             closeDiffModal();
             closeJsonpathModal();
         }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            toolSearch.focus();
+            toolSearch.select();
+            return;
+        }
         if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
             e.preventDefault();
             document.querySelector('[data-action="format"]').click();
@@ -700,6 +851,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const btn = e.target.closest('[data-action]');
         if (!btn) return;
         const action = btn.dataset.action;
+        if (btn.closest('#actions-container')) rememberRecentTool(action);
         if (action === 'open-regex-modal') { openRegexModal(); return; }
         if (action === 'open-diff-modal') {
             hideError();
@@ -877,11 +1029,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         clearMediaPreview();
         hideError();
-        if (file.size > MAX_FILE_SIZE) { showError('Archivo excede 50MB'); return; }
+        if (file.size > MAX_FILE_SIZE) { showError(window.WorkspaceI18n.t('fileTooLarge')); return; }
         if (isMediaFile(file)) { handleMediaFile(file); return; }
         const reader = new FileReader();
         reader.onload = e => { mainInput.value = e.target.result; updateStats(); };
-        reader.onerror = () => showError('No se pudo leer el archivo.');
+        reader.onerror = () => showError(window.WorkspaceI18n.t('textFileReadError'));
         reader.readAsText(file);
     }
 
@@ -929,7 +1081,7 @@ document.addEventListener('DOMContentLoaded', () => {
             activeMediaReader = null;
             if (typeof e.target.result !== 'string') {
                 clearMediaPreview();
-                showError('No se pudo convertir el archivo a Base64.');
+                showError(window.WorkspaceI18n.t('mediaFileReadError'));
                 return;
             }
             mainOutput.value = e.target.result;
@@ -941,7 +1093,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (activeMediaReader !== reader) return;
             activeMediaReader = null;
             clearMediaPreview();
-            showError('No se pudo convertir el archivo a Base64.');
+            showError(window.WorkspaceI18n.t('mediaFileReadError'));
         };
         reader.readAsDataURL(file);
     }

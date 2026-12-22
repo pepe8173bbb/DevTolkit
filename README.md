@@ -14,6 +14,8 @@ Kit privado para desarrolladores: transforma JSON, YAML, CSV, JWT y texto direct
 - Formatear HTML, CSS y JavaScript desde el navegador.
 - Generar contraseñas aleatorias seguras y convertir colores HEX, RGB y HSL.
 - Buscar herramientas por nombre, filtrarlas por categoría y elegir la indentación SQL.
+- Probar tareas guiadas con un clic, guardar herramientas favoritas y volver a las recientes.
+- Atajos de teclado: `Ctrl/⌘ + K` para buscar y `Ctrl/⌘ + Enter` para formatear JSON.
 - Convertir JSON, YAML y CSV.
 - Generar tipos TypeScript y JSON de prueba.
 - Explorar JSONPath y comparar cambios con diff visual.
@@ -37,13 +39,14 @@ No necesita instalación ni dependencias de Node:
 
 ## Privacidad
 
-El procesamiento ocurre en el navegador. Las imágenes, GIFs y vídeos se convierten localmente y no se guardan en el historial. El historial se guarda únicamente en `localStorage` y la exportación de sesión solo ocurre cuando la solicitas. No hay backend ni analítica incluida.
+El procesamiento ocurre en el navegador. Las imágenes, GIFs y vídeos se convierten localmente y no se guardan en el historial. El historial, los favoritos y las herramientas recientes se guardan únicamente en `localStorage`; la exportación de sesión solo ocurre cuando la solicitas. No hay backend ni analítica incluida.
 
 No pegues secretos en herramientas de terceros ni compartas una sesión exportada si contiene datos sensibles.
 
 ## Contribuir
 
 Consulta [CONTRIBUTING.md](CONTRIBUTING.md). Las ideas, correcciones y mejoras de accesibilidad son bienvenidas.
+También puedes [enviar una idea o reportar un problema](https://github.com/pepe8173bbb/DevTolkit/issues/new).
 
 ## Licencia
 

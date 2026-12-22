@@ -21,6 +21,7 @@
     <script src="lib/sql-formatter.js"></script>
 </head>
 <body>
+    <a class="skip-link" href="#main-input" data-i18n="skipToInput">Saltar al contenido principal</a>
     <div class="app-container" id="app-container">
         <header class="app-header">
             <div class="logo">
@@ -75,7 +76,7 @@
                     <div class="pane-header-row">
                         <div class="pane-title-group">
                             <label for="main-input" data-i18n="inputData">Data Input</label>
-                            <span class="file-hint">Máx. 50 MB</span>
+                            <span class="file-hint" data-i18n="maxFileSize">Máx. 50 MB</span>
                         </div>
                         <div class="pane-actions">
                             <button class="btn-tool" data-action="toggle-swap-columns" title="Invertir paneles">
@@ -86,6 +87,20 @@
                             </button>
                         </div>
                     </div>
+                    <section class="quick-start-card" aria-labelledby="quick-start-title">
+                        <div class="quick-start-main">
+                            <div class="quick-start-icon" aria-hidden="true">✓</div>
+                            <div>
+                                <strong id="quick-start-title" data-i18n="quickStartTitle">Empieza en tres pasos</strong>
+                                <p data-i18n="quickStartDescription">Pega o carga tus datos, elige una herramienta y copia el resultado. Se procesa en tu navegador.</p>
+                            </div>
+                        </div>
+                        <div class="quick-start-meta">
+                            <span class="privacy-pill" data-i18n="localProcessing">Procesamiento local</span>
+                            <span class="keyboard-hint" data-i18n="keyboardHelp">Ctrl/⌘+K buscar · Ctrl/⌘+Enter formatear JSON</span>
+                            <a class="feedback-link" href="https://github.com/pepe8173bbb/DevTolkit/issues/new" target="_blank" rel="noopener noreferrer" data-i18n="sendFeedback">Enviar comentario</a>
+                        </div>
+                    </section>
                     <div class="dropzone-box" id="dropzoneBox" role="button" tabindex="0">
                         <div class="dropzone-icon-wrapper">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -96,12 +111,18 @@
                         </div>
                         <input type="file" id="file-input" style="display: none;" aria-hidden="true">
                     </div>
-                    <div class="quick-examples" aria-label="Ejemplos rápidos">
+                    <div class="quick-examples" aria-label="Ejemplos rápidos" data-i18n-aria-label="quickExamples">
                         <span class="group-label" data-i18n="tryWith">Try with</span>
                         <button class="example-chip" data-example="json">JSON</button>
                         <button class="example-chip" data-example="yaml">YAML</button>
                         <button class="example-chip" data-example="csv">CSV</button>
                         <button class="example-chip" data-example="jwt">JWT</button>
+                    </div>
+                    <div class="quick-demo-row" aria-label="Tareas de ejemplo" data-i18n-aria-label="quickDemos">
+                        <span class="group-label" data-i18n="runDemo">Ejecutar ejemplo</span>
+                        <button class="example-chip" data-demo-action="format" data-i18n="demoFormatJson">Formatear JSON</button>
+                        <button class="example-chip" data-demo-action="csv-to-json" data-i18n="demoCsvToJson">CSV → JSON</button>
+                        <button class="example-chip" data-demo-action="jwt-decode" data-i18n="demoDecodeJwt">Decodificar JWT</button>
                     </div>
                     <div class="textarea-wrapper">
                         <textarea id="main-input" spellcheck="false" placeholder="Data input..." data-i18n-placeholder="inputData"></textarea>
@@ -116,7 +137,8 @@
                     <div class="tool-filter-bar">
                         <div class="tool-search-wrap">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
-                            <input id="tool-search" class="tool-search" type="search" placeholder="Search tools..." data-i18n-placeholder="searchTools">
+                            <input id="tool-search" class="tool-search" type="search" placeholder="Search tools..." aria-label="Search tools" aria-keyshortcuts="Control+K Meta+K" data-i18n-placeholder="searchTools" data-i18n-aria-label="searchTools">
+                            <kbd class="shortcut-key" data-i18n="searchShortcut">⌘/Ctrl K</kbd>
                         </div>
                         <select id="tool-category" class="tool-category" aria-label="Tool category" data-i18n-aria-label="toolCategory">
                             <option value="all" data-i18n="allTools">All tools</option>
@@ -132,6 +154,22 @@
                             <option value="2" data-i18n="twoSpaces">SQL 2 spaces</option>
                             <option value="tab" data-i18n="tabIndent">SQL tabs</option>
                         </select>
+                    </div>
+                    <div class="tool-shortcuts" id="tool-shortcuts" aria-label="Favoritos y herramientas recientes" data-i18n-aria-label="toolShortcuts">
+                        <section class="tool-shortcut-group" aria-labelledby="favorites-title">
+                            <div class="tool-shortcut-heading">
+                                <strong id="favorites-title" data-i18n="favoriteTools">Favoritos</strong>
+                                <span class="file-hint" data-i18n="favoriteHint">Marca ☆ junto a una herramienta para guardarla.</span>
+                            </div>
+                            <div id="favorite-tools" class="tool-shortcut-list"></div>
+                        </section>
+                        <section class="tool-shortcut-group" aria-labelledby="recent-tools-title">
+                            <div class="tool-shortcut-heading">
+                                <strong id="recent-tools-title" data-i18n="recentTools">Recientes</strong>
+                                <span class="file-hint" data-i18n="recentHint">Tus herramientas usadas aparecerán aquí.</span>
+                            </div>
+                            <div id="recent-tools" class="tool-shortcut-list"></div>
+                        </section>
                     </div>
                     <div class="actions-container" id="actions-container">
                         <div class="action-group" data-category="structure">
